@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الامتحانات الذكي AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50; --secondary: #3498db; --success: #27ae60;
+            --warning: #f39c12; --danger: #c0392b; --bg: #f4f7f6; --card: #ffffff;
+            --ai-color: #8e44ad; /* لون مميز للذكاء الاصطناعي */
+        }
+
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg); margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        
+        /* Header & Controls */
+        header { text-align: center; margin-bottom: 20px; }
+        .top-controls { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .btn { padding: 8px 15px; font-size: 0.9rem; border-radius: 6px; cursor: pointer; border: none; font-family: 'Cairo'; color: white; transition: 0.2s; font-weight: bold; }
+        .btn-save { background: var(--success); } .btn-load { background: var(--secondary); }
+        .btn-cal { background: var(--primary); } .btn-print { background: #7f8c8d; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Smart AI Insight Box */
+        .ai-insight-box {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white; padding: 15px; border-radius: 12px; margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(37, 117, 252, 0.2); animation: fadeIn 0.5s;
+        }
+        .ai-insight-title { font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+        .ai-insight-text { font-size: 1rem; line-height: 1.5; opacity: 0.95; }
+
+        /* Stats */
+        .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: var(--card); padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; }
+        .stat-card p { margin: 5px 0 0; font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .stat-card h3 { font-size: 0.85rem; color: #7f8c8d; margin: 0; }
+
+        /* Tabs */
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { padding: 8px 20px; background: #e0e0e0; border: none; border-radius: 20px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; } .tab-content.active { display: block; }
+
+        /* Table */
+        .controls { display: flex; gap: 15px; margin-bottom: 15px; background: white; padding: 15px; border-radius: 10px; }
+        .search-box { flex: 2; } input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Cairo'; }
+        
+        .table-wrapper { background: var(--card); border-radius: 10px; overflow-x: auto; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        th { background-color: var(--primary); color: white; padding: 12px; text-align: center; white-space: nowrap; }
+        td { padding: 8px 10px; border-bottom: 1px solid #eee; text-align: center; vertical-align: middle; }
+        
+        .status-badge { padding: 5px 0; border-radius: 15px; font-size: 0.75rem; cursor: pointer; border: none; width: 60px; font-weight: bold; }
+        .status-done { background-color: #27ae60; color: white; } .status-pending { background-color: #f1c40f; color: #34495e; }
+        
+        /* AI Button Style */
+        .ai-prompt-btn { 
+            background: linear-gradient(45deg, #8e44ad, #9b59b6); color: white; border: none; 
+            padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; 
+            margin-right: 5px; transition: 0.3s; box-shadow: 0 2px 5px rgba(142, 68, 173, 0.3);
+        }
+        .ai-prompt-btn:hover { transform: scale(1.05); box-shadow: 0 4px 8px rgba(142, 68, 173, 0.5); }
+
+        .action-icon { cursor: pointer; margin: 0 3px; border: none; background: none; font-size: 1.1rem; }
+        .countdown-badge { display: inline-block; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; margin-top: 3px; }
+        .count-urgent { background: #ffebee; color: #c62828; font-weight: bold; animation: pulse 2s infinite; }
+        .count-normal { background: #e3f2fd; color: #0d47a1; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        @media print { .no-print, .top-controls, .tabs, .controls { display: none !important; } }
+        
+        /* Calendar */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: #fff; padding: 15px; border-radius: 10px; }
+        .calendar-header { text-align: center; font-weight: bold; color: #7f8c8d; }
+        .calendar-day { min-height: 100px; background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 5px; position: relative; }
+        .cal-event { background: var(--primary); color: white; padding: 2px 5px; border-radius: 3px; font-size: 0.7rem; margin-top: 2px; }
+
+        .copy-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 20px; display: none; z-index: 2000; }
+    </style>
+</head>
+<body>
+
+<div class="copy-toast" id="toastMsg">تم الإجراء بنجاح!</div>
+
+<div class="container">
+    <header>
+        <h1>📊 نظام الامتحانات الذكي</h1>
+        
+        <div class="ai-insight-box no-print">
+            <div class="ai-insight-title">🤖 المحلل الذكي (AI Insight)</div>
+            <div id="ai-insight-text" class="ai-insight-text">جاري تحليل البيانات...</div>
+        </div>
+
+        <div class="top-controls">
+            <button class="btn btn-cal" onclick="downloadICS()">📅 تصدير للتقويم</button>
+            <button class="btn btn-save" onclick="exportData()">📥 حفظ نسخة</button>
+            <button class="btn btn-load" onclick="document.getElementById('fileInput').click()">📤 استعادة</button>
+            <button class="btn btn-print" onclick="window.print()">🖨️ طباعة</button>
+            <input type="file" id="fileInput" style="display: none" onchange="importData(this)">
+        </div>
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-card"><h3>إجمالي المواد</h3><p id="total-subjects">0</p></div>
+        <div class="stat-card"><h3>تم الانتهاء</h3><p id="total-done" style="color:var(--success)">0</p></div>
+        <div class="stat-card"><h3>تحت الإجراء</h3><p id="total-pending" style="color:var(--warning)">0</p></div>
+        <div class="stat-card"><h3>نسبة الإنجاز</h3><p id="completion-percent">0%</p></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tableView')">📋 الجدول التفصيلي</button>
+        <button class="tab-btn" onclick="switchTab('calendarView')">📅 التقويم الشهري</button>
+    </div>
+
+    <div id="tableView" class="tab-content active">
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="بحث..." onkeyup="filterTable()">
+            </div>
+            <div style="flex:1">
+                <select id="dateFilter" onchange="filterTable()"></select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="examTable">
+                <thead>
+                    <tr>
+                        <th width="3%">م</th>
+                        <th style="text-align: right;">المادة / أدوات الذكاء</th>
+                        <th width="15%">الموعد</th>
+                        <th width="5%">الطلاب</th>
+                        <th width="7%">مقرر</th>
+                        <th width="7%">امتحان</th>
+                        <th width="7%">نموذج</th>
+                        <th width="7%">بلوبرنت</th>
+                        <th width="7%">تحليل</th>
+                        <th width="7%" style="border-right: 2px solid #ddd;">تصحيح</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="calendarView" class="tab-content">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <button class="btn btn-load" onclick="changeMonth(-1)">السابق</button>
+            <h2 id="calendarTitle" style="margin:0; font-size:1.2rem; color:var(--primary)"></h2>
+            <button class="btn btn-load" onclick="changeMonth(1)">التالي</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+</div>
+
+<script>
+    let defaultExamData = [
+        { id: 1, day: "الأربعاء", date: "31/12/2025", subject: "الفكر الجغرافي", level: "الأولى", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, true, true, true, true, false] },
+        { id: 2, day: "الأحد", date: "04/01/2026", subject: "جغرافيا سكان وطبية", level: "الأولى", branch: "أساسي", studentCount: 0, link: "", note: "", tasks: [true, true, true, true, true, false] },
+        { id: 3, day: "السبت", date: "03/01/2026", subject: "نظم معلومات جغرافية", level: "الثانية", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 4, day: "الأربعاء", date: "14/01/2026", subject: "عالم إسلامي", level: "الثانية", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 5, day: "السبت", date: "10/01/2026", subject: "تطبيقات نظم واستشعار", level: "الثالثة", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 6, day: "الأحد", date: "04/01/2026", subject: "العالم الجديد", level: "الثالثة", branch: "أساسي", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 7, day: "الإثنين", date: "04/01/2026", subject: "العالم الجديد", level: "الثالثة", branch: "أساسي", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 8, day: "السبت", date: "20/12/2025", subject: "العالم الجديد", level: "الثالثة", branch: "أساسي", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 9, day: "السبت", date: "10/01/2026", subject: "الوطن العربي", level: "الرابعة", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 10, day: "السبت", date: "27/12/2025", subject: "الدراسة الميدانية", level: "الرابعة", branch: "الجغرافيا", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] },
+        { id: 11, day: "الاثنين", date: "12/01/2026", subject: "جغرافيا سياسية", level: "الرابعة", branch: "تاريخ", studentCount: 0, link: "", note: "", tasks: [true, false, false, false, false, false] }
+    ];
+
+    let examData = [];
+    let currentCalDate = new Date(2025, 11, 1);
+
+    loadData();
+
+    function loadData() {
+        const saved = localStorage.getItem('examTrackerData_v4');
+        examData = saved ? JSON.parse(saved) : defaultExamData;
+        populateDateFilter();
+        renderTable();
+        updateStats();
+        updateAIInsight(); // تشغيل المحلل الذكي
+    }
+
+    function saveData() {
+        localStorage.setItem('examTrackerData_v4', JSON.stringify(examData));
+        updateStats();
+        updateAIInsight();
+    }
+
+    // --- New Feature 1: AI Prompt Generator ---
+    function copyAIPrompt(idx) {
+        const exam = examData[idx];
+        const prompt = `أنت أستاذ جامعي خبير في ${exam.branch}. قم بإعداد امتحان لمقرر "${exam.subject}" لطلاب الفرقة "${exam.level}". 
+المطلوب:
+1. 3 أسئلة مقالية تقيس الفهم والتحليل (وليس الحفظ).
+2. 10 أسئلة اختيار من متعدد (MCQ) مع مفتاح الإجابة.
+3. اجعل الأسئلة متدرجة الصعوبة وتغطي المفاهيم الأساسية للمادة.
+`;
+        navigator.clipboard.writeText(prompt);
+        showToast("✨ تم نسخ الموجه! الصقه الآن في ChatGpt أو Gemini");
+    }
+
+    // --- New Feature 2: AI Insight Logic ---
+    function updateAIInsight() {
+        const box = document.getElementById('ai-insight-text');
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        
+        // 1. Find most urgent exam
+        let urgentExam = null;
+        let minDays = 999;
+        
+        examData.forEach(e => {
+            const days = getDaysLeft(e.date);
+            // Check if exam is in future (>=0) and tasks are not fully done
+            const isDone = e.tasks.every(t => t);
+            if(days >= 0 && days < minDays && !isDone) {
+                minDays = days;
+                urgentExam = e;
+            }
+        });
+
+        // 2. Generate Insight Text
+        let insight = "";
+        if (urgentExam) {
+            if (minDays === 0) {
+                insight = `🚨 <strong>تنبيه عاجل:</strong> لديك امتحان <u>${urgentExam.subject}</u> اليوم! تأكد من جاهزية الأوراق والتصحيح.`;
+            } else if (minDays <= 2) {
+                insight = `⚠️ <strong>الأولوية القصوى:</strong> ركز جهودك على <u>${urgentExam.subject}</u>، المتبقي ${minDays} يوم فقط.`;
+            } else {
+                insight = `📅 <strong>الخطة القادمة:</strong> امتحانك التالي هو <u>${urgentExam.subject}</u> بعد ${minDays} أيام. ابدأ بتجهيز "عمل الامتحان" إذا لم تبدأ بعد.`;
+            }
+        } else {
+            insight = "🎉 <strong>ممتاز!</strong> لا توجد امتحانات عاجلة قريبة أو أنك انتهيت من جميع المهام. خذ قسطاً من الراحة.";
+        }
+        
+        box.innerHTML = insight;
+    }
+
+    // --- Core Functions ---
+    function getDaysLeft(dateStr) {
+        const parts = dateStr.split('/');
+        const examDate = new Date(parts[2], parts[1] - 1, parts[0]);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        return Math.ceil((examDate - today) / (1000 * 60 * 60 * 24)); 
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+        
+        examData.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            
+            // Buttons
+            let actions = `<button class="action-icon" onclick="editLink(${idx})">✏️</button>`;
+            if(row.link) actions += `<button class="action-icon" onclick="copyPath('${row.link.replace(/\\/g, '\\\\')}')">📋</button>`;
+            actions += `<button class="note-btn ${row.note ? "has-note" : ""}" onclick="editNote(${idx})">📝</button>`;
+
+            // AI Button added here
+            let aiButton = `<br><button class="ai-prompt-btn no-print" onclick="copyAIPrompt(${idx})">✨ توليد امتحان AI</button>`;
+
+            const days = getDaysLeft(row.date);
+            let badgeClass = days < 0 ? 'count-finished' : (days <= 3 ? 'count-urgent' : 'count-normal');
+            let badgeText = days < 0 ? 'انتهى' : (days === 0 ? 'اليوم!' : `باقي ${days} يوم`);
+
+            tr.innerHTML = `
+                <td>${row.id}</td>
+                <td style="text-align: right; padding-right: 10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                        <div>
+                            <strong>${row.subject}</strong> <small>(${row.level})</small>
+                            ${aiButton}
+                        </div>
+                        <div class="no-print">${actions}</div>
+                    </div>
+                </td>
+                <td>
+                    <strong>${row.date}</strong><br>
+                    <small>${row.day}</small><br>
+                    <span class="countdown-badge ${badgeClass}">${badgeText}</span>
+                </td>
+                <td><input type="number" style="width:50px" value="${row.studentCount}" onchange="updateRow(${idx}, 'studentCount', this.value)"></td>
+                ${row.tasks.map((st, tIdx) => `
+                    <td class="${tIdx===5 ? 'correction-col':''}">
+                        <button class="status-badge ${st?'status-done':'status-pending'}" onclick="toggleTask(${idx}, ${tIdx})">${st?'تم':'..'}</button>
+                    </td>`).join('')}
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // --- Helper Functions (Standard) ---
+    function toggleTask(rIdx, tIdx) { examData[rIdx].tasks[tIdx] = !examData[rIdx].tasks[tIdx]; saveData(); renderTable(); }
+    function updateRow(idx, field, val) { examData[idx][field] = val; saveData(); }
+    function editLink(idx) { let v=prompt("المسار:", examData[idx].link||""); if(v!==null){examData[idx].link=v.replace(/"/g,''); saveData(); renderTable();} }
+    function editNote(idx) { let v=prompt("ملاحظة:", examData[idx].note||""); if(v!==null){examData[idx].note=v; saveData(); renderTable();} }
+    function copyPath(p) { navigator.clipboard.writeText(p.replace('file:///','')); showToast("تم نسخ المسار"); }
+    function showToast(m) { const t=document.getElementById('toastMsg'); t.innerHTML=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); }
+    
+    function populateDateFilter() {
+        const sel = document.getElementById('dateFilter');
+        sel.innerHTML = '<option value="">كل التواريخ</option>';
+        [...new Set(examData.map(d=>d.date))].sort((a,b)=>a.split('/').reverse().join('').localeCompare(b.split('/').reverse().join('')))
+        .forEach(d => {
+            const op = document.createElement('option');
+            op.value = d; 
+            op.text = `${d} (${examData.find(x=>x.date===d)?.day})`;
+            sel.appendChild(op);
+        });
+    }
+
+    function filterTable() {
+        const txt = document.getElementById('searchInput').value.toLowerCase();
+        const date = document.getElementById('dateFilter').value;
+        const rows = document.getElementById('tableBody').getElementsByTagName('tr');
+        Array.from(rows).forEach((r, i) => {
+            const d = examData[i];
+            const match = (d.subject+d.level).toLowerCase().includes(txt) && (date==="" || d.date===date);
+            r.style.display = match ? "" : "none";
+        });
+    }
+
+    function updateStats() {
+        const total = examData.length * 6;
+        let done = 0;
+        examData.forEach(r => done += r.tasks.filter(t=>t).length);
+        document.getElementById('total-subjects').innerText = examData.length;
+        document.getElementById('total-done').innerText = examData.filter(r=>r.tasks.every(t=>t)).length;
+        document.getElementById('total-pending').innerText = examData.length - parseInt(document.getElementById('total-done').innerText);
+        document.getElementById('completion-percent').innerText = Math.round((done/total)*100) + "%";
+    }
+
+    // Calendar & ICS export logic remains same as previous version...
+    function downloadICS() {
+        let c = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//ExamTracker//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\n";
+        examData.forEach(e => {
+            const p = e.date.split('/');
+            c += `BEGIN:VEVENT\nDTSTART;VALUE=DATE:${p[2]}${p[1]}${p[0]}\nSUMMARY:امتحان: ${e.subject}\nDESCRIPTION:${e.level}\nBEGIN:VALARM\nTRIGGER:-P1D\nACTION:DISPLAY\nDESCRIPTION:تذكير\nEND:VALARM\nEND:VEVENT\n`;
+        });
+        c += "END:VCALENDAR";
+        const b = new Blob([c], {type:'text/calendar'});
+        const l = document.createElement('a'); l.href=URL.createObjectURL(b); l.download="Exams.ics"; l.click();
+    }
+    
+    function exportData() {
+        const b = new Blob([JSON.stringify(examData)], {type:'application/json'});
+        const l = document.createElement('a'); l.href=URL.createObjectURL(b); l.download=`Backup_${new Date().toISOString().slice(0,10)}.json`; l.click();
+    }
+
+    function importData(inp) {
+        const f = inp.files[0]; if(!f)return;
+        const r = new FileReader();
+        r.onload = e => { try{examData=JSON.parse(e.target.result); saveData(); renderTable(); updateAIInsight(); showToast("تم الاستعادة");}catch(x){alert("خطأ");} };
+        r.readAsText(f);
+    }
+
+    function switchTab(id) {
+        document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.target.classList.add('active');
+        if(id==='calendarView') renderCalendar();
+    }
+    
+    function renderCalendar() {
+        const g = document.getElementById('calendarGrid'); g.innerHTML='';
+        ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].forEach(d=>g.innerHTML+=`<div class="calendar-header">${d}</div>`);
+        const y=currentCalDate.getFullYear(), m=currentCalDate.getMonth();
+        document.getElementById('calendarTitle').innerText=`${y}/${m+1}`;
+        const f = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
+        for(let i=0;i<f;i++)g.innerHTML+='<div></div>';
+        for(let d=1;d<=dim;d++){
+            const s=`${d<10?'0'+d:d}/${m+1<10?'0'+(m+1):m+1}/${y}`;
+            const evs=examData.filter(e=>e.date===s);
+            let h=`<div class="calendar-day"><div style="font-weight:bold;color:#ccc">${d}</div>`;
+            evs.forEach(e=>h+=`<div class="cal-event">${e.subject}</div>`);
+            g.innerHTML+=h+'</div>';
+        }
+    }
+    function changeMonth(n){currentCalDate.setMonth(currentCalDate.getMonth()+n); renderCalendar();}
+
+</script>
+</body>
+</html>
